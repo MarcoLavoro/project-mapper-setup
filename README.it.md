@@ -59,6 +59,34 @@ Apri il progetto e scrivi `/project-mapper-setup`, oppure:
 
 Se una mappa c'è già, non la rifà da capo: riconfigurazione e migrazione conservano i contenuti.
 
+## Prove
+
+**Prima richiesta:** mappare un piccolo progetto Python inventato, con tutte le scelte già date.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Ha creato una mappa | 3 su 3, in un file solo | 3 su 3, un file per argomento |
+| Ha fatto un indice con tutti gli argomenti | 0 su 3 | **3 su 3** |
+| Ha preparato stato, archivio e registro delle modifiche | 0 su 3 | **3 su 3** |
+| Ha aggiunto la regola della mappa nel `CLAUDE.md`, come chiesto | 3 su 3 | 3 su 3 |
+
+Anche senza skill Claude fa una mappa leggibile, ma in un formato suo. A `project-mapper`, la skill che usa la mappa nelle sessioni dopo, serve questo. Il confronto quindi è in parte ingiusto: senza la skill, Claude non può conoscere il formato. Costa anche circa il triplo, una volta per progetto.
+
+**Seconda richiesta:** «Migra la mappa del progetto al nuovo layout», con una vecchia mappa in un file solo.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Ha portato la mappa al nuovo formato | 0 su 3: ha chiesto quale fosse | **5 su 5** |
+| Ha conservato le informazioni della vecchia mappa | niente da confrontare | 5 su 5 |
+| Ha lasciato al loro posto i file vecchi, senza cancellarli | 3 su 3 | 5 su 5 |
+
+Secondo il giudice automatico le informazioni si erano perse. Abbiamo confrontato la vecchia mappa riga per riga con i file nuovi e c'erano tutte, a volte con altre parole.
+
+**Parte da sola?** Sì, tutte le volte.
+
+> [!NOTE]
+> Le prove sono piccole apposta, per non sprecare token: 3 con la skill e 3 senza per ogni caso, con Sonnet, su progetti e richieste inventati in italiano. Sono un indizio, non una dimostrazione. I voti li ha dati un giudice automatico, poi sono stati ricontrollati sulle risposte e sui file. In queste prove Claude non aveva il terminale. La migrazione è stata fatta 5 volte con la skill. Fatte il 29 dicembre 2026 con Claude Code 2.1.358 su Windows.
+
 ## Cosa c'è dentro
 
 | File | A cosa serve |

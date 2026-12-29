@@ -49,7 +49,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/project-mapper-setup" pull`. The folder must keep the name `project-mapper-setup`.
 
 > [!NOTE]
-> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested one by one: the tests used other requests, in Italian ([see the results](#tests)).
 
 ## How to use it
 
@@ -61,6 +61,34 @@ Open the project and type `/project-mapper-setup`, or:
 - "migrate the old PROJECT_MAP.md"
 
 If a map already exists it isn't rebuilt from scratch: reconfiguring and migrating keep its contents.
+
+## Tests
+
+**First request:** map a small made-up Python project, with all the choices already given.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Created a map | 3 out of 3, one single file | 3 out of 3, one file per topic |
+| Made an index that lists every topic | 0 out of 3 | **3 out of 3** |
+| Set up the status, the archive and the change log | 0 out of 3 | **3 out of 3** |
+| Added the map rule to `CLAUDE.md`, as asked | 3 out of 3 | 3 out of 3 |
+
+Without the skill Claude also makes a readable map, but in its own format. `project-mapper`, the skill that uses the map in later sessions, needs this one. So the comparison is partly unfair: without the skill, Claude can't know the format. It also costs about three times as much, once per project.
+
+**Second request:** "Migrate the project map to the new layout", with an old single-file map.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Moved the map to the new layout | 0 out of 3: it asked what the new layout was | **5 out of 5** |
+| Kept the information from the old map | nothing to compare | 5 out of 5 |
+| Left the old files in place, without deleting them | 3 out of 3 | 5 out of 5 |
+
+The automatic judge said the information had been lost. We compared the old map line by line with the new files, and it was all there, sometimes in other words.
+
+**Does it start by itself?** Yes, every time.
+
+> [!NOTE]
+> These tests are small on purpose, so as not to burn tokens: 3 runs with the skill and 3 without for each case, with Sonnet, on made-up projects and requests in Italian. They are a hint, not proof. The scores came from an automatic judge and were then checked against the answers and the files. Claude had no terminal in these runs. The migration was run 5 times with the skill. Run on 29 December 2026 with Claude Code 2.1.358 on Windows.
 
 ## What's inside
 
