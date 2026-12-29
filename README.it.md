@@ -74,6 +74,7 @@ Se una mappa c'è già, non la rifà da capo: riconfigurazione e migrazione cons
 - L'aggiornamento a ogni commit richiede git e una shell POSIX: su Windows basta Git Bash.
 - Linguaggi previsti: Python, Node.js, web statico, Go, Rust, Java e Kotlin.
 - Provata su Windows, non ancora su macOS e Linux.
+- I modelli della mappa e gli avvisi sono in inglese; le mappe già scritte in italiano continuano a funzionare.
 
 ## Le altre skill
 

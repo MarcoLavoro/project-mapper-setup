@@ -1,168 +1,170 @@
-# Discovery Mode — dettaglio
+# Discovery Mode — detail
 
-Si apre solo quando si mappa un progetto **da zero** (nessun `pmap/INDEX.md` esiste). Nelle sessioni d'uso della mappa, che sono il caso ricorrente, non serve: per questo sta fuori dal corpo di SKILL.md.
+Opened only when a project is mapped **from scratch** (no `pmap/INDEX.md` exists). Sessions that use the map, the recurring case, do not need it: that is why it stays out of the body of SKILL.md.
 
-## Step 0: Rileva il tipo di progetto
+## Step 0: Detect the project type
 
-Esegui il **project type detection** del protocollo (`../project-mapper/references/discovery-protocol-generic.md` §Phase 0). Identifica: linguaggio/i, framework, package manager, tipo di applicazione (backend API / frontend SPA / full-stack / library / data pipeline / static site), monorepo vs single-project.
+Run the **project type detection** of the protocol (`../project-mapper/references/discovery-protocol-generic.md` §Phase 0). Identify: language(s), framework, package manager, application type (backend API / frontend SPA / full-stack / library / data pipeline / static site), monorepo vs single-project.
 
-Output: una sentenza tipo *"Python + Django + Postgres + Celery + Redis, single-project, package manager uv"*.
+Output: one sentence such as *"Python + Django + Postgres + Celery + Redis, single-project, package manager uv"*.
 
-Se rilevi marker Unity (`Assets/` + `ProjectSettings/` + `Packages/manifest.json`) → fermati, usa `unity-project-mapper-setup`.
+If you find Unity markers (`Assets/` + `ProjectSettings/` + `Packages/manifest.json`) → stop, use `unity-project-mapper-setup`.
 
-## Step 1: Conferma scope, location e opzioni con l'utente
+## Step 1: Confirm scope, location and options with the user
 
-Chiedi all'utente **tutte e 5 le scelte sotto**. Il tool `AskUserQuestion` accetta **max 4 domande per chiamata** → spezza su **più chiamate sequenziali** (es. 4 + 1), una scelta = una domanda separata (due scelte distinte in una multiSelect si confondono). Ognuna ha un default e l'utente può accettarli in blocco, ma vanno mostrate tutte, anche solo con «default: X» accanto: due di queste (regola nel `CLAUDE.md`, auto-update) cambiano file e abitudini dell'utente.
+Ask the user **all 5 choices below**. The `AskUserQuestion` tool accepts **max 4 questions per call** → split them over **several sequential calls** (e.g. 4 + 1), one choice = one separate question (two distinct choices in one multiSelect get confused). Each has a default and the user can accept them in one go, but all of them must be shown, even just with "default: X" next to them: two of these (rule in `CLAUDE.md`, auto-update) change the user's files and habits.
 
-| # | Scelta | Default |
+| # | Choice | Default |
 |---|---|---|
 | 1.a | Depth (Quick/Standard/Deep) | Standard |
-| 1.b | Location della cartella `pmap/` (Root / `.claude`) | Root |
-| 1.c | Mappa Full o Progressive | Progressive |
-| 1.d | Regola "Mappa progetto" nel CLAUDE.md (sì/no) | Sì |
-| 1.e | Auto-update mappa (fine task / on commit / manuale) | Manuale |
+| 1.b | Location of the `pmap/` folder (Root / `.claude`) | Root |
+| 1.c | Full or Progressive map | Progressive |
+| 1.d | "Project map" rule in CLAUDE.md (yes/no) | Yes |
+| 1.e | Map auto-update (end of task / on commit / manual) | Manual |
 
-Dettaglio di ogni scelta:
+Detail of each choice:
 
 #### 1.a Depth
 
-| Depth | Output | Quando |
+| Depth | Output | When |
 |---|---|---|
-| **Quick** | ~4 file topic, ~10k c totali | Prototype, script, piccoli tool. Solo metadata + entry + struttura |
-| **Standard** | ~7-9 file topic, ~25k c totali | Default. Web app medie, libraries serie, monorepo piccoli. Aggiunge architecture, critical systems, conventions |
-| **Deep** | 9 topic + sotto-topic, ~50k+ c totali (ogni file ≤ ~6000 c) | Sistemi grossi, legacy, mission-critical. Aggiunge dettaglio singoli moduli, relazioni complete, lessons |
+| **Quick** | ~4 topic files, ~10k c in total | Prototypes, scripts, small tools. Only metadata + entry + structure |
+| **Standard** | ~7-9 topic files, ~25k c in total | Default. Medium web apps, serious libraries, small monorepos. Adds architecture, critical systems, conventions |
+| **Deep** | 9 topics + sub-topics, ~50k+ c in total (every file ≤ ~6000 c) | Large, legacy, mission-critical systems. Adds detail on single modules, complete relationships, lessons |
 
-Se non specifica, **proponi Standard**.
+If they do not say, **propose Standard**.
 
-#### 1.b Location della cartella `pmap/`
+#### 1.b Location of the `pmap/` folder
 
-Dove salvare la cartella generata (la scelta è permanente per questo progetto). Tutti i file (`INDEX`, `map/*.md`, `STATUS`, `STATUS.archive`, `CHANGELOG`) stanno **dentro `pmap/`**.
+Where to save the generated folder (the choice is permanent for this project). All the files (`INDEX`, `map/*.md`, `STATUS`, `STATUS.archive`, `CHANGELOG`) live **inside `pmap/`**.
 
-| Location | Path | Committabile? | Quando |
+| Location | Path | Committable? | When |
 |---|---|---|---|
-| **Root (committata)** | `<ProjectRoot>/pmap/` | ✅ Sì | Default consigliato. Condivisa col team via git |
-| **`.claude/` (locale)** | `<ProjectRoot>/.claude/pmap/` | ❌ No (gitignore consigliato) | Mappa personale, non inquinare il repo, o niente permessi di scrittura su root |
+| **Root (committed)** | `<ProjectRoot>/pmap/` | ✅ Yes | Recommended default. Shared with the team through git |
+| **`.claude/` (local)** | `<ProjectRoot>/.claude/pmap/` | ❌ No (gitignore recommended) | Personal map, to keep the repo clean, or no write permission on the root |
 
-Se non specifica, **proponi Root**.
+If they do not say, **propose Root**.
 
-#### 1.c Mappa intera o progressiva
+#### 1.c Full or progressive map
 
-| Opzione | Comportamento | Token |
+| Option | Behaviour | Tokens |
 |---|---|---|
-| **Progressive** (default consigliato) | Seed minimo ora (metadata + entry points + struttura cartelle), poi cresce coi task (Grow). Topic non toccati = ⬜, senza file | Spesa diluita, paghi solo ciò che tocchi |
-| **Full** | Mappa tutto subito secondo depth | Spesa grossa una-tantum |
+| **Progressive** (recommended default) | Minimal seed now (metadata + entry points + folder structure), then it grows with the tasks (Grow). Untouched topics = ⬜, no file | Cost spread out, you pay only for what you touch |
+| **Full** | Maps everything at once according to depth | Large one-off cost |
 
-Se non specifica, **proponi Progressive** — allineato a "un task a sessione" e al risparmio token. Eccezione: se l'utente chiede esplicitamente "mappa completa / voglio sapere tutto" → Full.
+If they do not say, **propose Progressive** — in line with "one task per session" and with saving tokens. Exception: if the user explicitly asks for a "complete map / I want to know everything" → Full.
 
-#### 1.d Regola "Mappa progetto" nel CLAUDE.md (sì / no)
+#### 1.d "Project map" rule in CLAUDE.md (yes / no)
 
-Aggiungi al `CLAUDE.md` del progetto la regola che punta a `pmap/INDEX.md` (template `../project-mapper/assets/claude-rule-mappa.md`). È l'unico aggancio *always-on* che fa leggere la mappa all'avvio, prima ancora che la skill si attivi — quindi è l'unica cosa che la skill di mapping ha titolo di scrivere nel CLAUDE.md (la sua interfaccia).
+Add to the project's `CLAUDE.md` the rule that points to `pmap/INDEX.md` (template `../project-mapper/assets/claude-rule-mappa.md`). It is the only *always-on* hook-up that gets the map read at start, even before the skill activates — so it is the only thing the mapping skill is entitled to write in CLAUDE.md (its interface).
 
-| Opzione | Comportamento |
+| Option | Behaviour |
 |---|---|
-| **Sì** (default) | Appendi la regola come **nuova regola numerata** in fondo al `CLAUDE.md` (numero = max heading `## <n>.` esistente + 1), col path secondo la location scelta in 1.b. Idempotente (vedi Step 4). Chiedi conferma prima di scrivere |
-| **No** | Non toccare il CLAUDE.md. La mappa resta consultabile ma nessun aggancio all'avvio: dovrai dire tu "leggi `pmap/INDEX.md`" |
+| **Yes** (default) | Append the rule as a **new numbered rule** at the end of `CLAUDE.md` (number = highest existing `## <n>.` heading + 1), with the path of the location chosen in 1.b. Idempotent (see Step 4). Ask for confirmation before writing |
+| **No** | Do not touch CLAUDE.md. The map can still be consulted but nothing loads it at start: the user will have to say "read `pmap/INDEX.md`" |
 
-Se non specifica, **proponi Sì**: senza questa regola nessuno legge la mappa all'avvio. Il `CLAUDE.md` è dell'utente: si scrive solo dopo la sua conferma.
+If they do not say, **propose Yes**: without this rule nobody reads the map at start. `CLAUDE.md` belongs to the user: write to it only after their confirmation.
 
-> **Workflow rules opzionali** (gate anti-correzione + stop-to-test, `../project-mapper/assets/workflow-rules.md`): sono regole di *come lavorare*, separate dal mapping. Non fanno parte delle 5 domande e non si propongono: si installano solo se l'utente le chiede («aggiungi anche le workflow rules»). Installazione e rimozione → `reconfigure-protocol.md` §E.
+> **Optional workflow rules** (anti-correction gate + stop-to-test, `../project-mapper/assets/workflow-rules.md`): they are rules about *how to work*, separate from the mapping. They are not part of the 5 questions and are not proposed: they are installed only if the user asks for them ("add the workflow rules too"). Installation and removal → `reconfigure-protocol.md` §E.
 
-#### 1.e Auto-update della mappa (quando aggiornarla)
+#### 1.e Map auto-update (when to update it)
 
-Quando mantenere i file di `pmap/` sincronizzati col codice.
+When to keep the `pmap/` files in sync with the code.
 
-| Opzione | Comportamento |
+| Option | Behaviour |
 |---|---|
-| **A fine task** | A fine di ogni task Claude aggiorna mappa e status **da solo**, senza che tu lo chieda: topic toccati, marcatori, riga CHANGELOG, STATUS. In sessione, nessun hook. Con una mappa Progressive è la scelta che la fa crescere |
-| **On commit** | Hook git che ricorda o esegue l'update al `git commit` (setup → `auto-update-setup.md`) |
-| **Manuale** (default) | Aggiorni quando vuoi, o quando Claude rileva drift |
+| **At end of task** | At the end of every task Claude updates map and status **by itself**, without being asked: topics touched, markers, CHANGELOG row, STATUS. In session, no hook. With a Progressive map it is the choice that makes it grow |
+| **On commit** | Git hook that reminds or runs the update at `git commit` (setup → `auto-update-setup.md`) |
+| **Manual** (default) | You update when you want, or when Claude notices drift |
 
-Il default resta **Manuale** perché è l'unica opzione che non cambia il comportamento delle sessioni senza che l'utente l'abbia scelto. Con **A fine task**, completato il lavoro, Claude esegue Grow/Update (`../project-mapper/references/grow.md` §Auto-update) senza chiedere conferma: è ciò che lascia la mappa pronta per la sessione dopo.
+The default stays **Manual** because it is the only option that does not change how sessions behave without the user having chosen it. With **At end of task**, once the work is complete, Claude runs Grow/Update (`../project-mapper/references/grow.md` §Auto-update) without asking for confirmation: that is what leaves the map ready for the next session.
 
-#### Sessione non interattiva (`-p`, subagent, background)
+Values written in the `Auto-update` field of INDEX: `at end of task` / `on commit` / `manual`.
 
-Non puoi fare domande: usa i default e non toccare nulla che richieda consenso.
+#### Non-interactive session (`-p`, subagent, background)
+
+You cannot ask questions: use the defaults and touch nothing that needs consent.
 - **Depth**: Standard
-- **Location**: Root. `.claude/` solo se Root non è scrivibile.
-- **Mode**: **Progressive** (Seed) — non spendere il discovery completo senza mandato.
-- **Regola Mappa progetto**: non scriverla nel `CLAUDE.md`: è un file dell'utente. La mappa resta consultabile da `pmap/INDEX.md`.
-- **Auto-update**: Manuale. Nessun hook git.
-- **Hook di guardia**: non installarlo.
+- **Location**: Root. `.claude/` only if Root is not writable.
+- **Mode**: **Progressive** (Seed) — do not spend the full discovery without a mandate.
+- **Project map rule**: do not write it in `CLAUDE.md`: it is the user's file. The map can still be consulted from `pmap/INDEX.md`.
+- **Auto-update**: Manual. No git hook.
+- **Guard hook**: do not install it.
 
-Nel report finale elenca cosa non è stato fatto per mancanza di consenso e come attivarlo («riconfigura project-mapper»).
+In the final report list what was not done for lack of consent and how to turn it on ("reconfigure project-mapper").
 
-## Step 2: Carica reference specifica per il tipo di progetto
+## Step 2: Load the reference for the project type
 
-In base al tipo rilevato in Step 0:
+According to the type found in Step 0:
 
-| Tipo rilevato | Reference da caricare |
+| Type found | Reference to load |
 |---|---|
 | Python (Django/FastAPI/Flask/data science) | `../project-mapper/references/python-patterns.md` |
 | Node.js / TypeScript | `../project-mapper/references/node-patterns.md` |
-| Web statico / SPA frontend | `../project-mapper/references/web-static-patterns.md` |
-| Go / Rust / Java / Kotlin / altro backend | `../project-mapper/references/backend-other-patterns.md` |
+| Static web / SPA frontend | `../project-mapper/references/web-static-patterns.md` |
+| Go / Rust / Java / Kotlin / other backend | `../project-mapper/references/backend-other-patterns.md` |
 
-**Non leggere tutte le reference** — solo quella/e applicabili. Multi-stack (es. backend Python + frontend React in monorepo) → leggi entrambe.
+**Do not read all the references** — only the applicable one(s). Multi-stack (e.g. Python backend + React frontend in a monorepo) → read both.
 
-## Step 3: Esegui il discovery protocol (filtrato per mode/depth)
+## Step 3: Run the discovery protocol (filtered by mode/depth)
 
-`../project-mapper/references/discovery-protocol-generic.md`. **Non leggerlo intero**: esegui solo le fasi che la tua mode/depth richiede.
+`../project-mapper/references/discovery-protocol-generic.md`. **Do not read it whole**: run only the phases your mode/depth requires.
 
-Quali fasi per quale modo (Seed / Full / Grow) e per quale depth (Quick / Standard / Deep) lo dice il protocollo stesso, in testa (§Modes) e in §Depth filtering: quelle due tabelle sono l'unica fonte.
+Which phases for which mode (Seed / Full / Grow) and for which depth (Quick / Standard / Deep) is stated by the protocol itself, at the top (§Modes) and in §Depth filtering: those two tables are the only source.
 
-- **Mode Progressive** → esegui solo il **Seed**: scheletro minimo, resto ⬜. Crescerà coi task (Grow).
-- **Mode Full** → esegui le fasi 1→6 filtrate per depth.
+- **Progressive mode** → run only the **Seed**: minimal skeleton, the rest ⬜. It will grow with the tasks (Grow).
+- **Full mode** → run phases 1→6 filtered by depth.
 
-I **marcatori di copertura** (⬜/🟡/✅) vivono **solo in `INDEX.md`** (routing table), non nei file `map/`. Quando un topic è ⬜, 🟡 o ✅ → `../project-mapper/references/grow.md` §I marcatori.
+The **coverage markers** (⬜/🟡/✅) live **only in `INDEX.md`** (routing table), not in the `map/` files. When a topic is ⬜, 🟡 or ✅ → `../project-mapper/references/grow.md` §The markers.
 
-## Step 4: Genera la cartella `pmap/`
+## Step 4: Generate the `pmap/` folder
 
-Crea la cartella `pmap/` nella location scelta in Step 1.b e genera i file dai template:
+Create the `pmap/` folder in the location chosen in Step 1.b and generate the files from the templates:
 - Root → `<ProjectRoot>/pmap/`
-- `.claude/` → `<ProjectRoot>/.claude/pmap/` (crea le cartelle se mancano)
+- `.claude/` → `<ProjectRoot>/.claude/pmap/` (create the folders if missing)
 
-| File | Template | Note |
+| File | Template | Notes |
 |---|---|---|
-| `INDEX.md` | `../project-mapper/assets/index_template.md` | Frontmatter (Location, Project type, Depth, Mode, **Auto-update**, Project, Date) + routing con **copertura** ⬜/🟡/✅ per topic + "DA QUI" |
-| `map/N-topic.md` | `../project-mapper/assets/topic_template.md` | **Un file per topic esplorato**; Progressive lascia ⬜ in INDEX (nessun file) i topic non esplorati |
-| `STATUS.md` + `STATUS.archive.md` | `../project-mapper/assets/project_status_template.md` | STATUS solo task corrente; backlog e topic ⬜ ("Aree Grow") → archivio |
-| `CHANGELOG.md` | `../project-mapper/assets/changelog_template.md` | Prima riga: "Mappa generata" |
+| `INDEX.md` | `../project-mapper/assets/index_template.md` | Frontmatter (Location, Project type, Depth, Mode, **Auto-update**, Project, Date) + routing with **coverage** ⬜/🟡/✅ per topic + "START HERE" |
+| `map/N-topic.md` | `../project-mapper/assets/topic_template.md` | **One file per explored topic**; Progressive leaves unexplored topics ⬜ in INDEX (no file) |
+| `STATUS.md` + `STATUS.archive.md` | `../project-mapper/assets/project_status_template.md` | STATUS current task only; backlog and ⬜ topics ("Grow areas") → archive |
+| `CHANGELOG.md` | `../project-mapper/assets/changelog_template.md` | First row: "Map generated" |
 
-La copertura e il frontmatter stanno **solo in INDEX** (non duplicati nei file `map/`). Il campo `Auto-update` registra la scelta 1.e così le sessioni future la rispettano senza richiederla. Topic 5 (Domain Models) e 6 (API Schema) sono condizionali: se non applicabili al progetto marcali `n/a` in INDEX invece di ⬜.
-Valgono le Regole di `../project-mapper/SKILL.md`: un file per topic, mai `MAP.md`; soglie in caratteri (topic ~6000 c → sotto-topic `map/N.M-….md` + riga in INDEX); voci `file:riga` + una riga, niente paragrafi.
+Coverage and frontmatter live **only in INDEX** (not duplicated in the `map/` files). The `Auto-update` field records choice 1.e so that future sessions respect it without asking again. Topics 5 (Domain Models) and 6 (API Schema) are conditional: if they do not apply to the project mark them `n/a` in INDEX instead of ⬜.
+The Rules of `../project-mapper/SKILL.md` apply: one file per topic, never `MAP.md`; limits in characters (topic ~6000 c → sub-topic `map/N.M-….md` + row in INDEX); `file:line` entries + one line, no paragraphs.
 
-Se **Step 1.d = Sì**, appendi la regola "Mappa progetto" al `CLAUDE.md` del progetto — con **numero dinamico** e **check di idempotenza**:
-1. Leggi il `CLAUDE.md`. Se non esiste → non crearlo solo per questa regola (da sola serve a poco senza le altre regole di progetto): segnalalo e chiedi all'utente se crearne uno minimale.
-2. Cerca un heading `## <n>. Mappa progetto`.
-   - **Presente** → già installata. NON ri-appendere; al più aggiorna il path se hai cambiato location. Segnala "regola già presente".
-   - **Assente** → calcola `N` = (massimo numero tra gli heading `## <n>. …`) + 1; prendi `../project-mapper/assets/claude-rule-mappa.md`, sostituisci `{{N}}` con `N` e `{{PMAP}}` col path della location (1.b: `pmap` oppure `.claude/pmap`); appendi in fondo.
-3. Chiedi conferma prima di scrivere sul `CLAUDE.md` dell'utente.
+If **Step 1.d = Yes**, append the "Project map" rule to the project's `CLAUDE.md` — with a **dynamic number** and an **idempotency check**:
+1. Read `CLAUDE.md`. If it does not exist → do not create it just for this rule (on its own it is of little use without the other project rules): report it and ask the user whether to create a minimal one.
+2. Look for a heading `## <n>. Project map` or `## <n>. Mappa progetto` (same rule, Italian version).
+   - **Present** → already installed. Do NOT append it again; at most update the path if you changed location. Report "rule already present".
+   - **Absent** → compute `N` = (highest number among the `## <n>. …` headings) + 1; from `../project-mapper/assets/claude-rule-mappa.md` take **only the block in the language of the `CLAUDE.md`** (English if in doubt), replace `{{N}}` with `N` and `{{PMAP}}` with the path of the location (1.b: `pmap` or `.claude/pmap`); append it at the end.
+3. Ask for confirmation before writing to the user's `CLAUDE.md`.
 
-(L'heading `## <n>. Mappa progetto` fa da sentinella — zero marker aggiunti. Se il CLAUDE.md non usa numeri, appendi come heading non numerato `## Mappa progetto`.)
+(The heading acts as a sentinel — zero markers added. If the CLAUDE.md does not use numbers, append it as an unnumbered heading: `## Project map` or `## Mappa progetto`.)
 
-## Step 4-bis: hook di guardia (opt-in)
+## Step 4-bis: guard hook (opt-in)
 
-Gli avvisi `PMAP GONFIO` / `SFORATO` / `COPERTURA` / `INDICE` / `VECCHIO` esistono solo se l'hook è installato: senza, le soglie restano una regola scritta. Proponilo **una volta**, in una riga («installo l'hook che controlla la dimensione dei file della mappa? Aggiunge due voci alle impostazioni locali del progetto»).
+The `PMAP BLOATED` / `OVERSIZE` / `COVERAGE` / `UNINDEXED` / `LEGACY` warnings exist only if the hook is installed: without it, the limits remain a written rule. Propose it **once**, in one line ("shall I install the hook that checks the size of the map files? It adds two entries to the project's local settings").
 
-- Sì → installa seguendo `../project-mapper/references/hook-setup.md` §Installazione (su macOS e Linux: §macOS e Linux).
-- No → non insistere; nel report scrivi che si attiva con «allinea project-mapper».
-- Sessione non interattiva → non installare.
+- Yes → install following `../project-mapper/references/hook-setup.md` §Installation (on macOS and Linux: §macOS and Linux).
+- No → do not insist; in the report write that it is turned on with "align project-mapper".
+- Non-interactive session → do not install.
 
-La stessa regola del consenso vale ovunque (riconfigurazione, migrazione): è scritta in `hook-setup.md` §Consenso.
+The same consent rule applies everywhere (reconfiguration, migration): it is written in `hook-setup.md` §Consent.
 
-## Step 5: Conferma con l'utente
+## Step 5: Confirm with the user
 
-**Se l'utente è disponibile** (modalità interattiva):
-Mostra la mappa generata e chiedi:
-- "Ti sembra corretta? C'è qualcosa di critico che ho perso?"
-- "Vuoi che aggiunga sezioni specifiche?"
+**If the user is available** (interactive mode):
+Show the generated map and ask:
+- "Does it look right to you? Is there anything critical I missed?"
+- "Do you want me to add specific sections?"
 
-Lascia che l'utente arricchisca con conoscenza tribale (lessons learned, gotcha specifici, "non toccare X perché Y").
+Let the user enrich it with tribal knowledge (lessons learned, specific gotchas, "don't touch X because Y").
 
-**Sessione non interattiva** (`-p`, subagent, background):
-Non fermarti a chiedere. Inferisci dalle evidenze del codice e marca esplicitamente come "speculative":
-- Lessons learned (topic 7) → scrivi "**[Inferito dall'analisi]**: ..." prima di ogni entry
-- Things to NOT touch (topic 8) → basa sulle complessità rilevate (migrations, generated code, config master)
-- Convenzioni → estraile dai pattern di naming osservati nel codice
+**Non-interactive session** (`-p`, subagent, background):
+Do not stop to ask. Infer from the evidence in the code and mark it explicitly as "speculative":
+- Lessons learned (topic 7) → write "**[Inferred from the analysis]**: ..." before every entry
+- Things to NOT touch (topic 8) → base it on the complexities found (migrations, generated code, master config)
+- Conventions → extract them from the naming patterns observed in the code
 
-Aggiungi nel "DA QUI" di `INDEX.md` una nota: *"Topic 7 e 8 generati automaticamente senza input umano. Validare con il team."*
+Add a note to the "START HERE" of `INDEX.md`: *"Topics 7 and 8 generated automatically without human input. Validate them with the team."*

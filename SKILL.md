@@ -1,64 +1,66 @@
 ---
 name: project-mapper-setup
 description: >-
-  Genera da ZERO la mappa architetturale `pmap/` di un progetto software non-Unity (Python, Node.js, web statico, Go, Rust, Java/Kotlin), oppure riconfigura o migra una mappa esistente. Usala solo quando `pmap/INDEX.md` NON esiste ancora o su richiesta esplicita: progetto con package manager (package.json, pyproject.toml, Cargo.toml, go.mod…) non ancora mappato, «mappa questo codebase», «non conosco questo progetto», «riconfigura project-mapper», «sposta il project map», «migra il vecchio PROJECT_MAP.md», «allinea project-mapper», avviso «PMAP VECCHIO». Mappa già presente da consultare o aggiornare → `project-mapper`. Progetto Unity → `unity-project-mapper-setup`.
-compatibility: Richiede la skill project-mapper installata nella cartella accanto (ne legge references/ e assets/). Hook di guardia opzionali - Windows PowerShell 5.1 oppure bash (macOS, Linux, Git Bash).
+  Creates from SCRATCH the `pmap/` architecture map of a non-Unity software project (Python, Node.js, static web, Go, Rust, Java/Kotlin), or reconfigures or migrates an existing one. Use it only when `pmap/INDEX.md` does NOT exist yet or on explicit request: "map this codebase", "I don't know this project", "reconfigure project-mapper", "move the project map", "migrate the old PROJECT_MAP.md", "align project-mapper", «mappa questo codebase», «riconfigura project-mapper», «sposta la mappa», «allinea project-mapper», or the "PMAP LEGACY" warning. Map already there, to read or update → `project-mapper`. Unity project → `unity-project-mapper-setup`.
+compatibility: Requires the project-mapper skill installed in the folder next to this one (it reads its references/ and assets/). Optional guard hooks - Windows PowerShell 5.1 or bash (macOS, Linux, Git Bash).
 ---
 
 # Project Mapper (Polyglot) — setup
 
-Prima configurazione, riconfigurazione e migrazione. Sta separata dalla skill d'uso perché il wizard serve **una volta sola** per progetto: le sessioni di manutenzione, che sono il caso ricorrente, non devono pagarlo in contesto.
+First configuration, reconfiguration and migration. It is separate from the skill for daily use because the wizard is needed **once** per project: maintenance sessions, the recurring case, must not pay for it in context.
 
-## Prima di tutto
+Talk to the user, and write the map entries, in the language they use. An existing Italian map keeps its Italian headings.
 
-**La skill gemella c'è?** Protocollo, pattern, template e script stanno in `../project-mapper/` (cartella accanto a questa). Se `../project-mapper/SKILL.md` non esiste, fermati e dillo all'utente: «manca la skill `project-mapper`: va installata nella stessa cartella di `project-mapper-setup`». Non improvvisare la mappa senza i template.
+## Before anything else
 
-**Serve davvero?**
+**Is the twin skill there?** Protocol, patterns, templates and scripts live in `../project-mapper/` (the folder next to this one). If `../project-mapper/SKILL.md` does not exist, stop and tell the user: "the `project-mapper` skill is missing: install it in the same folder as `project-mapper-setup`". Do not improvise the map without the templates.
+
+**Is it really needed?**
 
 ```
-Esiste <ProjectRoot>/pmap/INDEX.md o <ProjectRoot>/.claude/pmap/INDEX.md?
-├── Sì, e l'utente chiede di riconfigurare / spostare / allineare / rifare le domande → §Riconfigurazione
-├── Sì, nient'altro → fermati, questa skill non serve → `project-mapper`
-├── No, ma esiste un PROJECT_MAP.md monolite (o MAP+STATUS sciolti), o è arrivato «PMAP VECCHIO» → §Migrazione
-└── No, niente → Discovery, qui sotto
+Does <ProjectRoot>/pmap/INDEX.md or <ProjectRoot>/.claude/pmap/INDEX.md exist?
+├── Yes, and the user asks to reconfigure / move / align / redo the questions → §Reconfiguration
+├── Yes, nothing else → stop, this skill is not needed → `project-mapper`
+├── No, but there is a monolithic PROJECT_MAP.md (or loose MAP+STATUS), or "PMAP LEGACY" came up → §Migration
+└── No, nothing → Discovery, below
 ```
 
-Marker Unity (`Assets/` + `ProjectSettings/` + `Packages/manifest.json`) → fermati, usa `unity-project-mapper-setup`.
+Unity markers (`Assets/` + `ProjectSettings/` + `Packages/manifest.json`) → stop, use `unity-project-mapper-setup`.
 
-## Discovery — Step 0: rileva il tipo di progetto
+## Discovery — Step 0: detect the project type
 
-Esegui il project type detection (`../project-mapper/references/discovery-protocol-generic.md` §Phase 0). Output: una sentenza tipo *"Python + Django + Postgres + Celery, single-project, package manager uv"*.
+Run the project type detection (`../project-mapper/references/discovery-protocol-generic.md` §Phase 0). Output: one sentence such as *"Python + Django + Postgres + Celery, single-project, package manager uv"*.
 
-## Discovery — Step 1: le 5 scelte di configurazione
+## Discovery — Step 1: the 5 configuration choices
 
-Depth · Location · Full o Progressive · regola «Mappa progetto» nel `CLAUDE.md` · Auto-update. Mostrale tutte e 5, anche quelle col default ovvio: regola nel `CLAUDE.md` e auto-update cambiano file e abitudini dell'utente, quindi non si decidono in silenzio. `AskUserQuestion` accetta **max 4 domande per chiamata** → spezzale su chiamate sequenziali (4 + 1), una scelta = una domanda. L'utente può accettare i default in blocco.
+Depth · Location · Full or Progressive · "Project map" rule in `CLAUDE.md` · Auto-update. Show all 5, including those with an obvious default: the `CLAUDE.md` rule and auto-update change the user's files and habits, so they are not decided silently. `AskUserQuestion` accepts **max 4 questions per call** → split them over sequential calls (4 + 1), one choice = one question. The user can accept the defaults in one go.
 
-Tabella delle scelte con i default, dettaglio di ognuna e cosa fare in una sessione non interattiva (`-p`, subagent, background) → `references/discovery-mode-generic.md`.
+Table of the choices with their defaults, detail of each and what to do in a non-interactive session (`-p`, subagent, background) → `references/discovery-mode-generic.md`.
 
-## Discovery — Step 2-5
+## Discovery — Steps 2-5
 
-2. Carica la reference per tipo (`../project-mapper/references/python-patterns.md` · `node-patterns.md` · `web-static-patterns.md` · `backend-other-patterns.md`) ed esegui le fasi di `../project-mapper/references/discovery-protocol-generic.md` pertinenti a depth/mode.
-3. Genera la cartella `pmap/` dai template in `../project-mapper/assets/` (`INDEX.md` + un `map/N-topic.md` per topic esplorato + `STATUS.md` + `STATUS.archive.md` + `CHANGELOG.md`), con copertura e frontmatter in INDEX, seguendo le Regole di `project-mapper` (mai `MAP.md` unico, soglie in caratteri, stile `file:riga`).
-4. Se la scelta sulla regola è sì → appendi `../project-mapper/assets/claude-rule-mappa.md` al `CLAUDE.md`. Poi proponi, una volta sola, l'installazione opt-in dell'hook (`../project-mapper/assets/pmap-guard-hook.json` + `housekeeping-check.ps1`): è la parte che rende deterministico ciò che altrimenti resta prosa. Come si installa e quando serve il consenso → `../project-mapper/references/hook-setup.md`. Le workflow rules (`../project-mapper/assets/workflow-rules.md`) non si propongono: si installano solo se l'utente le chiede (`references/reconfigure-protocol.md` §E).
-5. Conferma con l'utente cosa è stato generato e cosa è rimasto ⬜.
+2. Load the reference for the type (`../project-mapper/references/python-patterns.md` · `node-patterns.md` · `web-static-patterns.md` · `backend-other-patterns.md`) and run the phases of `../project-mapper/references/discovery-protocol-generic.md` relevant to depth/mode.
+3. Generate the `pmap/` folder from the templates in `../project-mapper/assets/` (`INDEX.md` + one `map/N-topic.md` per explored topic + `STATUS.md` + `STATUS.archive.md` + `CHANGELOG.md`), with coverage and frontmatter in INDEX, following the Rules of `project-mapper` (never a single `MAP.md`, limits in characters, `file:line` style).
+4. If the answer on the rule is yes → append `../project-mapper/assets/claude-rule-mappa.md` to `CLAUDE.md` (only the block in the file's language). Then propose, once, the opt-in installation of the hook (`../project-mapper/assets/pmap-guard-hook.json` + `housekeeping-check.ps1`): it is the part that makes deterministic what would otherwise stay prose. How to install it and when consent is needed → `../project-mapper/references/hook-setup.md`. The workflow rules (`../project-mapper/assets/workflow-rules.md`) are not proposed: they are installed only if the user asks for them (`references/reconfigure-protocol.md` §E).
+5. Confirm with the user what was generated and what stayed ⬜.
 
-Dettaglio completo degli step → `references/discovery-mode-generic.md`.
+Full detail of the steps → `references/discovery-mode-generic.md`.
 
-## Riconfigurazione
+## Reconfiguration
 
-Spostare i file, cambiare depth/mode/auto-update, rifare le domande, installare o togliere le workflow rules, riallineare regola e hook dopo un aggiornamento della skill («allinea project-mapper» → solo §F) → `references/reconfigure-protocol.md`. I contenuti già mappati si preservano.
+Moving the files, changing depth/mode/auto-update, redoing the questions, installing or removing the workflow rules, realigning rule and hook after a skill update ("align project-mapper" → §F only) → `references/reconfigure-protocol.md`. Content already mapped is preserved.
 
-## Migrazione dal layout vecchio
+## Migration from the old layout
 
-`PROJECT_MAP.md` monolite, oppure `PROJECT_MAP.md` + `PROJECT_STATUS.md` sciolti, senza `pmap/`: è una mappa di una versione precedente. Non si rigenera da zero: si spezza nel nuovo layout preservando i contenuti. Procedura → `references/reconfigure-protocol.md` §Migrazione, che chiude con §F: regola nel `CLAUDE.md` e hook `SessionStart` + `PostToolUse` allineati in automatico (un hook mai installato si propone, non si installa da solo).
+A monolithic `PROJECT_MAP.md`, or loose `PROJECT_MAP.md` + `PROJECT_STATUS.md`, with no `pmap/`: it is a map from an earlier version. It is not regenerated from scratch: it is split into the new layout, preserving the content. Procedure → `references/reconfigure-protocol.md` §Migration, which closes with §F: rule in `CLAUDE.md` and `SessionStart` + `PostToolUse` hooks aligned automatically (a hook never installed is proposed, it does not install itself).
 
 ## Auto-update on commit
 
-Se l'utente sceglie «on commit», il setup dell'hook git è in `references/auto-update-setup.md`. Richiede `git` e una shell POSIX (su Windows: Git Bash, che arriva con Git).
+If the user chooses "on commit", the setup of the git hook is in `references/auto-update-setup.md`. It needs `git` and a POSIX shell (on Windows: Git Bash, which comes with Git).
 
-## File di riferimento
+## Reference files
 
-- `references/discovery-mode-generic.md` — le 5 scelte con i default, Step 0-5 completi, sessione non interattiva. Si apre solo in Discovery
-- `references/reconfigure-protocol.md` — riconfigurazione (§A–§E), allineamento (§F) e migrazione dal layout vecchio
-- `references/auto-update-setup.md` — hook git per l'auto-update on commit. Solo se scelto
-- Protocollo, pattern, template e hook stanno nella skill d'uso: `../project-mapper/references/` e `../project-mapper/assets/` — non sono duplicati qui apposta, per non farli driftare.
+- `references/discovery-mode-generic.md` — the 5 choices with their defaults, full Steps 0-5, non-interactive session. Opened only in Discovery
+- `references/reconfigure-protocol.md` — reconfiguration (§A–§E), alignment (§F) and migration from the old layout
+- `references/auto-update-setup.md` — git hook for auto-update on commit. Only if chosen
+- Protocol, patterns, templates and hooks live in the skill for daily use: `../project-mapper/references/` and `../project-mapper/assets/` — not duplicated here on purpose, so they do not drift.

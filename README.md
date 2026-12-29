@@ -49,7 +49,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/project-mapper-setup" pull`. The folder must keep the name `project-mapper-setup`.
 
 > [!NOTE]
-> The skill's own texts are in Italian. The `/project-mapper-setup` command works whatever language you write in; the English phrases below have not been tested.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
 
 ## How to use it
 
@@ -75,7 +75,7 @@ If a map already exists it isn't rebuilt from scratch: reconfiguring and migrati
 
 - Needs `project-mapper` in the folder next to it. If it's missing, the skill stops and tells you.
 - Updating on every commit needs git and a POSIX shell: on Windows, Git Bash is enough.
-- The map templates are in Italian.
+- Maps written in Italian by earlier versions keep working: they are not translated.
 - Supported languages: Python, Node.js, static web, Go, Rust, Java and Kotlin.
 - Tested on Windows, not yet on macOS or Linux.
 
