@@ -1,93 +1,97 @@
-<p align="center"><img src=".github/banner.svg" alt="project-mapper-setup: Crea la mappa di un progetto" width="100%"></p>
+<p align="center"><img src=".github/banner.svg" alt="project-mapper-setup: Creates the map of a project" width="100%"></p>
+
+<p align="right"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 # project-mapper-setup
 
-**Crea la mappa di un progetto che Claude non conosce ancora.** Riconosce linguaggio e framework, ti fa cinque domande e genera la cartella `pmap/`. Si usa una volta per progetto.
-
-> **In English:** the one-time wizard that creates the `pmap/` architecture map used by `project-mapper`. It also reconfigures or migrates an existing map. The skill is written in Italian.
+**Creates the map of a project Claude doesn't know yet.** It detects language and framework, asks you five questions and generates the `pmap/` folder. You use it once per project.
 
 > [!IMPORTANT]
-> Funziona solo insieme a [`project-mapper`](https://github.com/MarcoLavoro/project-mapper), installata nella cartella accanto: usa i suoi modelli. Per Unity c'è [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup).
+> It only works together with [`project-mapper`](https://github.com/MarcoLavoro/project-mapper), installed in the folder next to it: it uses its templates. For Unity there is [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup).
 
-## Perché è separata
+## Why it's separate
 
-La configurazione serve una volta, l'uso della mappa a ogni sessione. Tenendole divise, le sessioni normali non caricano istruzioni che non servono più.
+Setup happens once, the map is used every session. Keeping them apart means normal sessions don't load instructions they no longer need.
 
 ```mermaid
 flowchart LR
-    A[Progetto senza mappa] --> B[Riconosce il tipo]
-    B --> C[5 domande]
-    C --> D[Genera pmap/]
-    D --> E[Da qui in poi: project-mapper]
+    A[Project without a map] --> B[Detects the type]
+    B --> C[5 questions]
+    C --> D[Generates pmap/]
+    D --> E[From here on: project-mapper]
 ```
 
-## Le cinque domande
+## The five questions
 
-Ognuna ha una risposta consigliata. Puoi accettarle tutte insieme.
+Each one has a recommended answer. You can accept them all at once.
 
-| Domanda | Scelte | Consigliata |
+| Question | Choices | Recommended |
 |---|---|---|
-| Quanto in profondità? | Quick, Standard, Deep | Standard |
-| Dove metto la mappa? | Nella radice (condivisa con il team) o in `.claude/` (solo tua) | Radice |
-| Tutta subito? | Full o Progressive | Progressive: cresce mentre lavori |
-| Aggiungo la regola al `CLAUDE.md`? | Sì o no | Sì: così la mappa viene letta all'avvio |
-| Quando si aggiorna? | A fine lavoro, a ogni commit, a mano | A mano |
+| How deep? | Quick, Standard, Deep | Standard |
+| Where does the map go? | In the root (shared with the team) or in `.claude/` (just yours) | Root |
+| All at once? | Full or Progressive | Progressive: it grows while you work |
+| Add the rule to `CLAUDE.md`? | Yes or no | Yes: the map gets read at startup |
+| When is it updated? | At the end of a task, on every commit, by hand | By hand |
 
-Alla fine ti dice cosa ha mappato e cosa resta da esplorare. Il controllo automatico delle dimensioni te lo propone una volta sola e lo installa solo se accetti.
+At the end it tells you what it mapped and what is left to explore. It offers the automatic size check once, and installs it only if you accept.
 
-## Installazione
+## Installation
 
-Servono tutte e due le skill, una accanto all'altra. I comandi sono gli stessi su Windows (PowerShell), macOS e Linux:
+You need both skills, side by side. The commands are the same on Windows (PowerShell), macOS and Linux:
 
 ```bash
 git clone https://github.com/MarcoLavoro/project-mapper-setup "$HOME/.claude/skills/project-mapper-setup"
 git clone https://github.com/MarcoLavoro/project-mapper "$HOME/.claude/skills/project-mapper"
 ```
 
-Poi apri una sessione nuova di Claude Code. Per averla in un solo progetto, usa `.claude/skills/` dentro il progetto al posto di `$HOME/.claude/skills/`.
+Then open a new Claude Code session. To have it in one project only, use `.claude/skills/` inside the project instead of `$HOME/.claude/skills/`.
 
-Per aggiornarla: `git -C "$HOME/.claude/skills/project-mapper-setup" pull`. Il nome della cartella deve restare `project-mapper-setup`.
+To update it: `git -C "$HOME/.claude/skills/project-mapper-setup" pull`. The folder must keep the name `project-mapper-setup`.
 
-## Come si usa
+> [!NOTE]
+> The skill's own texts are in Italian. The `/project-mapper-setup` command works whatever language you write in; the English phrases below have not been tested.
 
-Apri il progetto e scrivi `/project-mapper-setup`, oppure:
+## How to use it
 
-- «mappa questo codebase»
-- «non conosco questo progetto»
-- «riconfigura project-mapper»
-- «migra il vecchio PROJECT_MAP.md»
+Open the project and type `/project-mapper-setup`, or:
 
-Se una mappa c'è già, non la rifà da capo: riconfigurazione e migrazione conservano i contenuti.
+- "map this codebase"
+- "I don't know this project"
+- "reconfigure project-mapper"
+- "migrate the old PROJECT_MAP.md"
 
-## Cosa c'è dentro
+If a map already exists it isn't rebuilt from scratch: reconfiguring and migrating keep its contents.
 
-| File | A cosa serve |
+## What's inside
+
+| File | What it's for |
 |---|---|
-| [`SKILL.md`](SKILL.md) | Il percorso da seguire |
-| [`references/discovery-mode-generic.md`](references/discovery-mode-generic.md) | Le cinque scelte nel dettaglio |
-| [`references/reconfigure-protocol.md`](references/reconfigure-protocol.md) | Spostare, riconfigurare o migrare una mappa |
-| [`references/auto-update-setup.md`](references/auto-update-setup.md) | L'aggiornamento a ogni commit |
+| [`SKILL.md`](SKILL.md) | The path to follow |
+| [`references/discovery-mode-generic.md`](references/discovery-mode-generic.md) | The five choices in detail |
+| [`references/reconfigure-protocol.md`](references/reconfigure-protocol.md) | Moving, reconfiguring or migrating a map |
+| [`references/auto-update-setup.md`](references/auto-update-setup.md) | Updating on every commit |
 
-## Requisiti e limiti
+## Requirements and limits
 
-- Richiede `project-mapper` nella cartella accanto. Se manca, si ferma e te lo dice.
-- L'aggiornamento a ogni commit richiede git e una shell POSIX: su Windows basta Git Bash.
-- Linguaggi previsti: Python, Node.js, web statico, Go, Rust, Java e Kotlin.
-- Provata su Windows, non ancora su macOS e Linux.
+- Needs `project-mapper` in the folder next to it. If it's missing, the skill stops and tells you.
+- Updating on every commit needs git and a POSIX shell: on Windows, Git Bash is enough.
+- The map templates are in Italian.
+- Supported languages: Python, Node.js, static web, Go, Rust, Java and Kotlin.
+- Tested on Windows, not yet on macOS or Linux.
 
-## Le altre skill
+## The other skills
 
-| Skill | Cosa fa |
+| Skill | What it does |
 |---|---|
-| [`cleanup-discipline`](https://github.com/MarcoLavoro/cleanup-discipline) | Pulizia di fine lavoro e controllo dei segreti nei commit |
-| [`precision`](https://github.com/MarcoLavoro/precision) | Una fonte per ogni dato, niente «funziona» senza averlo eseguito |
-| [`project-mapper`](https://github.com/MarcoLavoro/project-mapper) | Usa e aggiorna la mappa di un progetto |
-| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Usa e aggiorna la mappa di un progetto Unity |
-| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Crea la mappa di un progetto Unity |
-| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | Da PDF, Word, Excel e immagini a specifiche con le fonti |
-| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Misura dove finiscono i token nelle sessioni |
-| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Dodici regole per impostare il lavoro |
+| [`cleanup-discipline`](https://github.com/MarcoLavoro/cleanup-discipline) | End-of-task cleanup and a secret check on commits |
+| [`precision`](https://github.com/MarcoLavoro/precision) | A source for every fact, no "it works" without running it |
+| [`project-mapper`](https://github.com/MarcoLavoro/project-mapper) | Uses and updates the map of a project |
+| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Uses and updates the map of a Unity project |
+| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Creates the map of a Unity project |
+| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | From PDF, Word, Excel and images to specs with their sources |
+| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Measures where the tokens go in your sessions |
+| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Twelve rules for setting up your work |
 
-## Licenza
+## License
 
-Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): puoi usare la skill per scopi non commerciali. Non puoi ridistribuirla, modificarla né crearne opere derivate.
+Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): you may use the skill for noncommercial purposes. You may not redistribute it, modify it or create derivative works.
